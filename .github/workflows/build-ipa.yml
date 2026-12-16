@@ -1,0 +1,48 @@
+name: NovaStream - Build IPA iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/ios/**'
+      - 'scripts/build-ipa.sh'
+      - '.github/workflows/build-ipa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novastream-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compiler NovaStream (iPhone ARM64)
+        run: bash scripts/build-ipa.sh
+
+      - name: Télécharger le fichier IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaStream-iOS-IPA
+          path: output/NovaStream.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Journal de compilation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaStream-Build-Log
+          path: output/build.log
+          if-no-files-found: ignore
+          retention-days: 7

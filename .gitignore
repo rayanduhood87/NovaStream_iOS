@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build-ios/
+build/
+output/
+*.ipa
+*.dSYM
+.env
+.env.*
+*.mobileprovision
+*.p12
+*.p8
+*.pem
